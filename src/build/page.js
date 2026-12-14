@@ -2,6 +2,7 @@ import { readFileSync, statSync } from "node:fs";
 
 import { escapeHtml, renderRelease } from "../history.js";
 import { ru, en } from "./copy.js";
+import { renderMetrika } from "./metrika.js";
 
 const read = (path) => readFileSync(path, "utf8");
 const origin = "https://" + read("public/CNAME").trim() + "/";
@@ -99,6 +100,7 @@ export function renderPage(html, context) {
     locale: english ? "en_US" : "ru_RU",
     story: text.story(emoji.length),
     schema: metadata(files, url, lang, description, history[0]),
+    metrika: renderMetrika(process.env.YANDEX_METRIKA_ID, origin, formats),
     count: emoji.length,
     version: escapeHtml(version),
     preview: escapeHtml(preview),

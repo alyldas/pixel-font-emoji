@@ -38,6 +38,7 @@
     <script type="module" src="/src/main.js"></script>
   </head>
   <body data-success="{{copied}}" data-error="{{copyError}}">
+    {{metrika}}
     <header>
       <a href="#" class="brand">
         <img src="/logo.svg" alt="" width="32" height="32" />
@@ -85,7 +86,7 @@
       <section id="gallery">
         <div class="bar">
           <h2>{{gallery}} <sup aria-live="polite">{{count}}</sup></h2>
-          <input class="interactive" id="search" type="search" aria-label="{{search}}" placeholder="{{search}}" autocomplete="off" />
+          <input class="interactive ym-disable-keys" id="search" type="search" aria-label="{{search}}" placeholder="{{search}}" autocomplete="off" />
           <label for="size" class="interactive">
             {{size}}
             <input id="size" type="range" min="25" max="100" step="5" value="50" />
