@@ -31,6 +31,20 @@ test("Примечания к релизу вставлены как текст"
   assert.match(release, /&lt;script&gt;&amp;/);
 });
 
+test("Большая кнопка обозначена как переход к следующему эмодзи", () => {
+  const preview = html.match(/<button id="large"[^>]*>/)[0];
+  assert.ok(preview.includes('title="Следующий эмодзи"'));
+  assert.ok(preview.includes('aria-label="Следующий эмодзи"'));
+});
+
+test("Благодарности обоим игрокам видны между историей и подвалом без JavaScript", () => {
+  const credits = html.match(/<section id="credits">([\s\S]*?)<\/section>/);
+  assert.ok(credits.index > html.indexOf('<section id="history">'));
+  assert.ok(credits.index < html.indexOf("<footer>"));
+  const names = [...credits[1].matchAll(/<strong[^>]*>(.*?)<\/strong>/g)];
+  assert.deepEqual(names.map((match) => match[1]), ["•🫪-🙂‍↕️Emo🫫Pixel-🫪•", "🐱"]);
+});
+
 test("Ссылки и метаданные соответствуют последнему релизу", () => {
   const schema = JSON.parse(
     html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1],

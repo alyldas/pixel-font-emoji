@@ -1,6 +1,6 @@
 /* До старта модуля галерея не мелькает. При сбое загрузки контент откроется сам. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not(.ready) :is(.bar, #tiles, #history, footer) {
+  html:not(.ready) :is(.bar, #tiles, #history, #credits, footer) {
     animation: fade 160ms 1s backwards;
   }
 }
@@ -196,6 +196,7 @@ h1 em {
     animation: fade var(--quick) ease-out backwards;
   }
   .bar.reveal,
+  #credits .reveal,
   #history h2.reveal,
   footer.reveal {
     animation: rise var(--enter) ease-out backwards;
@@ -212,6 +213,12 @@ h1 em {
     animation: tilt var(--quick) ease-out forwards;
   }
   @media (hover: hover) {
+    #credits svg {
+      transition: scale var(--quick) ease-out;
+    }
+    #credits svg:hover {
+      scale: 1.15;
+    }
     #tiles button:hover span {
       animation: tilt var(--quick) ease-out forwards;
     }
