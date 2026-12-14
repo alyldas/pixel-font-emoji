@@ -21,6 +21,10 @@ function select(position) {
   showPreview(direction);
 }
 
+function selectNext() {
+  select(selected + 1);
+}
+
 function updateSize() {
   const size = slider.valueAsNumber;
   const progress = (size - slider.min) / (slider.max - slider.min);
@@ -46,9 +50,6 @@ export function initGallery() {
   updateSize();
   slider.addEventListener("input", updateSize);
   document.querySelector("#prev").addEventListener("click", () => select(selected - 1));
-  next.addEventListener("click", () => select(selected + 1));
-  preview.addEventListener("click", () => {
-    // Ненулевое смещение исключает повтор текущего эмодзи.
-    select(selected + 1 + Math.floor(Math.random() * (glyphs.length - 1)));
-  });
+  next.addEventListener("click", selectNext);
+  preview.addEventListener("click", selectNext);
 }

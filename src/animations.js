@@ -79,7 +79,7 @@ export function startAnimations(fontReady) {
   const started = performance.now();
   const stagger = 60;
   let galleryAt = 0;
-  let historyAt = 0;
+  let nextRevealAt = 0;
 
   // При прокрутке сразу к галерее не ждём завершения заставки.
   onVisible([viewer], async () => {
@@ -108,13 +108,14 @@ export function startAnimations(fontReady) {
     icons.forEach((icon, index) => reveal(icon, delay + index * step));
   });
 
-  // При быстрой прокрутке продолжаем очередь с последней видимой версии.
-  onVisible(document.querySelectorAll("#history h2, #history li, footer"), (entries) => {
+  // При быстрой прокрутке продолжаем очередь с последней видимой строки.
+  const rows = document.querySelectorAll("#history h2, #history li, #credits h2, .credit, footer");
+  onVisible(rows, (entries) => {
     const now = performance.now();
-    historyAt = Math.max(now, historyAt);
+    nextRevealAt = Math.max(now, nextRevealAt);
     for (const entry of entries) {
-      reveal(entry, historyAt - now);
-      historyAt += stagger;
+      reveal(entry, nextRevealAt - now);
+      nextRevealAt += stagger;
     }
   });
 }
