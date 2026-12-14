@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      YANDEX_METRIKA_ID: ${{ github.ref != 'refs/heads/main' && '1' || vars.YANDEX_METRIKA_ID }}
+      YANDEX_METRIKA_ID: ${{ vars.YANDEX_METRIKA_ID }}
     steps:
       - uses: actions/checkout@v7
         with:
