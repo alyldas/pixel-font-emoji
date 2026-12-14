@@ -14,6 +14,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      YANDEX_METRIKA_ID: ${{ github.ref != 'refs/heads/main' && '1' || vars.YANDEX_METRIKA_ID }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,7 +25,9 @@ jobs:
           node-version: latest
           package-manager-cache: false
       - run: npm ci
-      - run: npm run build
+      - run: |
+          : "${YANDEX_METRIKA_ID:?Задайте переменную репозитория YANDEX_METRIKA_ID}"
+          npm run build
       - run: npm test
       - run: npm run test:ui
       - uses: actions/upload-pages-artifact@v5
