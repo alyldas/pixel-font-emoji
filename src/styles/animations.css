@@ -9,6 +9,7 @@
     --quick: 160ms;
     --enter: 240ms;
     --soft: 320ms;
+    scroll-behavior: smooth;
   }
   a,
   button {
@@ -189,6 +190,9 @@ h1 em {
   .waiting {
     opacity: 0;
   }
+  .viewer.waiting {
+    visibility: hidden;
+  }
   .viewer {
     transition: opacity var(--soft) ease-in-out;
   }
@@ -198,17 +202,10 @@ h1 em {
   #tiles .reveal {
     animation: fade var(--quick) ease-out backwards;
   }
-  .bar.reveal,
-  #usage.reveal,
-  #credits .reveal,
-  #history h2.reveal,
-  footer.reveal {
+  .reveal {
     animation: rise var(--enter) ease-out backwards;
   }
-  #history li.reveal {
-    animation: rise var(--quick) ease-out backwards;
-  }
-  :is(header, .hero p, .bar, footer):focus-within,
+  :is(header, .hero p, .waiting, .reveal):focus-within,
   .formats a:focus-visible,
   #tiles button:focus-visible {
     opacity: 1 !important;

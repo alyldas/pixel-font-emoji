@@ -117,3 +117,67 @@ test("CSS и ссылки на файлы копируются без привя
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toBe("https://pixelfont.ru/font.woff2");
 });
+
+test("Инструкция, история и благодарности появляются при прокрутке", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const heading = page.locator("#usage h2");
+  const edge = await heading.evaluate(
+    (node) => node.getBoundingClientRect().top + scrollY - innerHeight,
+  );
+  // Первые пиксели заголовка ещё не читаются.
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), edge + 12);
+  await expect(page.locator("#tiles button").last()).toHaveCSS("opacity", "1");
+  await expect(heading).toHaveCSS("opacity", "0");
+  await heading.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+  await expect(heading).toHaveCSS("animation-name", "rise");
+  const duration = await heading.evaluate((el) => getComputedStyle(el).animationDuration);
+  for (const selector of ["#usage > p", "#history li", "#credits .credit", "footer"]) {
+    const row = page.locator(selector).first();
+    await row.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(row).toHaveCSS("animation-name", "rise");
+    await expect(row).toHaveCSS("animation-duration", duration);
+  }
+});
+
+test("Якоря учитывают настройку уменьшения движения", async ({ page }) => {
+  await page.goto("/");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "smooth");
+  await page.locator('a[href="#usage"]').click();
+  await expect(page.locator("#usage h2")).toBeInViewport();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
+  await page.locator("footer a").last().click();
+  await expect(page.locator("header")).toBeInViewport();
+});
+
+test("Единственный результат поиска не перелистывается сам в себя", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#search").fill("😎");
+  await page.locator("#tiles button:visible").click();
+  await expect(page.locator("#previous")).toBeDisabled();
+  await expect(page.locator("#following")).toBeDisabled();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#glyph")).toHaveText("😎");
+  await page.locator("#close").click();
+  await page.locator("#search").clear();
+  await page.locator("#tiles button").first().click();
+  await expect(page.locator("#following")).toBeEnabled();
+});
+
+test("Частые касания переключают эмодзи без увеличения страницы", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#tiles button").first().tap();
+  const next = page.locator("#following");
+  await expect(next).toHaveCSS("touch-action", "manipulation");
+  await expect(page.locator("dialog")).toHaveCSS("opacity", "1");
+  const box = await next.boundingBox();
+  const scale = await page.evaluate(() => visualViewport.scale);
+  for (let i = 0; i < 3; i++) {
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  }
+  const fourth = await page.locator("#tiles button").nth(3).textContent();
+  await expect(page.locator("#glyph")).toHaveText(fourth);
+  expect(await page.evaluate(() => visualViewport.scale)).toBe(scale);
+});

@@ -15,6 +15,8 @@ export function initGallery(tiles, preview) {
   const glyph = byId("glyph");
   const search = byId("search");
   const slider = byId("size");
+  const previous = byId("previous");
+  const following = byId("following");
   const keywords = buttons.map((tile) =>
     normalize(
       [
@@ -48,6 +50,9 @@ export function initGallery(tiles, preview) {
 
   function step(direction) {
     const list = dialog.open ? matches : buttons;
+    if (list.length < 2) {
+      return;
+    }
     const index = (list.indexOf(selected) + direction + list.length) % list.length;
     select(list[index], direction);
     if (dialog.open) {
@@ -63,6 +68,9 @@ export function initGallery(tiles, preview) {
     });
     document.querySelector("#gallery sup").textContent = matches.length;
     byId("empty").hidden = matches.length !== 0;
+    const disableArrows = matches.length < 2;
+    previous.disabled = disableArrows;
+    following.disabled = disableArrows;
   }
 
   function updateSize() {
@@ -123,10 +131,10 @@ export function initGallery(tiles, preview) {
       close();
     }
   });
-  for (const button of [preview, byId("next"), byId("following")]) {
+  for (const button of [preview, byId("next"), following]) {
     button.addEventListener("click", () => step(1));
   }
-  for (const button of [byId("prev"), byId("previous")]) {
+  for (const button of [byId("prev"), previous]) {
     button.addEventListener("click", () => step(-1));
   }
   dialog.addEventListener("keydown", (event) => {

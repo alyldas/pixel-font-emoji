@@ -62,7 +62,7 @@ dialog::backdrop {
   background: #131122ad;
 }
 dialog .stage {
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   height: clamp(155px, 42dvh, 340px);
 }
 #glyph {

@@ -32,6 +32,7 @@ a:hover {
 }
 button {
   cursor: pointer;
+  touch-action: manipulation;
   color: inherit;
   background: none;
   border: 0;
@@ -195,9 +196,6 @@ small {
   border-radius: 22px;
   overflow: hidden;
 }
-.viewer.waiting {
-  visibility: hidden;
-}
 .stage {
   overflow: hidden;
   display: grid;
@@ -276,7 +274,11 @@ li span {
   background: #ffffff16;
   font: 25px Arial;
 }
-.controls button:hover {
+.controls button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.controls button:enabled:hover {
   background: var(--accent);
 }
 .controls code {
