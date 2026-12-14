@@ -1,102 +1,137 @@
 <!doctype html>
-<html lang="ru">
+<html lang="{{lang}}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pixel Font Emoji — скачать пиксельный шрифт с эмодзи</title>
+    <title>{{title}}</title>
     <meta name="description" content="{{description}}" />
     <meta name="theme-color" content="#5541eb" />
-    <link rel="canonical" href="https://pixelfont.ru/" />
+    <link rel="canonical" href="{{url}}" />
+    <link rel="alternate" hreflang="ru" href="{{origin}}" />
+    <link rel="alternate" hreflang="en" href="{{origin}}en/" />
+    <link rel="alternate" hreflang="x-default" href="{{origin}}" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale" content="{{locale}}" />
     <meta property="og:site_name" content="Pixel Font Emoji" />
-    <meta property="og:title" content="Pixel Font Emoji — цветной пиксельный шрифт" />
+    <meta property="og:title" content="{{title}}" />
     <meta property="og:description" content="{{description}}" />
-    <meta property="og:url" content="https://pixelfont.ru/" />
-    <meta property="og:image" content="https://pixelfont.ru/share.png" />
+    <meta property="og:url" content="{{url}}" />
+    <meta property="og:image" content="{{origin}}share.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Пиксельные смайлики из шрифта Pixel Font Emoji" />
+    <meta property="og:image:alt" content="{{imageAlt}}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://pixelfont.ru/share.png" />
-    <meta name="twitter:image:alt" content="Пиксельные смайлики из шрифта Pixel Font Emoji" />
+    <meta name="twitter:image" content="{{origin}}share.png" />
+    <meta name="twitter:image:alt" content="{{imageAlt}}" />
     <script type="application/ld+json">{{schema}}</script>
-    <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="{{preload}}" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: PixelPlaceEmoji; src: {{fontSources}}; font-display: swap }
+    </style>
     <link rel="stylesheet" href="/src/styles/main.css" />
+    <link rel="stylesheet" href="/src/styles/gallery.css" />
     <link rel="stylesheet" href="/src/styles/animations.css" />
     <script type="module" src="/src/main.js"></script>
-    <noscript>
-      <style>
-        body .viewer.waiting { visibility: visible; opacity: 1 }
-        body .controls, body .bar label { display: none }
-      </style>
-    </noscript>
   </head>
-  <body>
+  <body data-success="{{copied}}" data-error="{{copyError}}">
     <header>
       <a href="#" class="brand">
         <img src="/logo.svg" alt="" width="32" height="32" />
         Pixel Font
       </a>
-      <nav><a href="#gallery">Галерея</a><a href="#history">История версий</a></nav>
+      <nav>
+        <a href="#gallery">{{gallery}}</a>
+        <a href="#history">{{historyTitle}}</a>
+        <a href="{{alternate}}" hreflang="{{otherLang}}" lang="{{otherLang}}" class="language">{{language}}</a>
+      </nav>
     </header>
     <main>
       <section class="hero">
         <div>
           <div class="label">
             <i aria-hidden="true"></i>
-            <span>ЦВЕТНОЙ ШРИФТ</span>
+            <span>{{label}}</span>
             <span id="version">v{{version}}</span>
           </div>
           <h1><span>Pixel Font</span><br /><em>Emoji</em></h1>
-          <p>
-            На холстах
-            <a href="https://pixelplace.ru/" target="_blank" rel="noopener noreferrer">PixelPlace</a>
-            рисунки появляются, меняются и со временем исчезают. Некоторые из них нам захотелось сохранить.
-          </p>
-          <p>
-            Так появился Pixel Font Emoji — коллекция из {{count}} пиксельных
-            смайликов, созданных игроками. И это только начало!
-          </p>
+          <p>{{intro}}</p>
+          <p>{{story}}</p>
           <div id="downloads" role="group" aria-labelledby="download-title">
-            <strong id="download-title">Скачать шрифт</strong>
+            <strong id="download-title">{{download}}</strong>
             <div class="formats">{{downloads}}</div>
+            <div class="help">
+              <a href="#usage">{{choose}}</a>
+              <a href="/OFL.txt" rel="license">SIL OFL 1.1</a>
+            </div>
           </div>
         </div>
-        <div class="viewer waiting">
+        <div class="viewer">
           <div class="stage">
-            <button id="large" title="Следующий эмодзи" aria-label="Следующий эмодзи">{{preview}}</button>
+            <button id="large" title="{{next}}" aria-label="{{next}}">{{preview}}</button>
             <span class="star"></span><span class="star"></span><span class="star"></span>
           </div>
-          <div class="controls">
-            <button id="prev" aria-label="Предыдущий эмодзи">←</button>
+          <div class="controls interactive">
+            <button id="prev" aria-label="{{prev}}">←</button>
             <code id="unicode" aria-live="polite"></code>
-            <button id="next" aria-label="Следующий эмодзи">→</button>
+            <button id="next" aria-label="{{next}}">→</button>
           </div>
         </div>
       </section>
+      <p id="font-warning" role="status" hidden>{{fontError}}</p>
       <section id="gallery">
         <div class="bar">
-          <h2>Галерея <sup>{{count}}</sup></h2>
-          <label for="size">
-            Размер
+          <h2>{{gallery}} <sup aria-live="polite">{{count}}</sup></h2>
+          <input class="interactive" id="search" type="search" aria-label="{{search}}" placeholder="{{search}}" autocomplete="off" />
+          <label for="size" class="interactive">
+            {{size}}
             <input id="size" type="range" min="25" max="100" step="5" value="50" />
             <output for="size"></output>
           </label>
         </div>
-        <div id="tiles" role="group" aria-label="Выберите эмодзи для просмотра">{{tiles}}</div>
+        <p id="empty" hidden>{{empty}}</p>
+        <div id="tiles" role="group" aria-label="{{gallery}}">{{tiles}}</div>
+        <dialog aria-labelledby="emoji-name">
+          <div class="stage">
+            <button id="close" aria-label="{{close}}" autofocus>×</button>
+            <span id="glyph"></span>
+          </div>
+          <div class="controls">
+            <button id="previous" aria-label="{{prev}}">←</button>
+            <div aria-live="polite"><strong id="emoji-name"></strong><code id="code"></code></div>
+            <button id="following" aria-label="{{next}}">→</button>
+          </div>
+          <div class="actions">
+            <button data-copy="#glyph">{{copyEmoji}}</button>
+            <button data-copy="link">{{copyLink}}</button>
+          </div>
+          <span class="feedback" role="status"></span>
+        </dialog>
+      </section>
+      <section id="usage">
+        <h2>{{usage}}</h2>
+        <p>{{web}}</p>
+        <p>{{install}}</p>
+        <details>
+          <summary>{{cssTitle}}</summary>
+          <p>{{example}}</p>
+          <pre><code id="snippet">{{snippet}}</code></pre>
+          <button class="interactive" data-copy="#snippet">{{copyCss}}</button>
+        </details>
+        <div class="links interactive"><strong>{{linksTitle}}</strong>{{links}}</div>
+        <span class="feedback" role="status"></span>
+        <p class="terms">{{terms}} <a href="/OFL.txt" download>SIL OFL 1.1 ↓</a></p>
       </section>
       <section id="history">
-        <h2>История версий</h2>
+        <h2>{{historyTitle}}</h2>
         <ol>{{history}}</ol>
       </section>
       <section id="credits">
         <h2>
-          Благодарности
+          {{credits}}
           <svg width="36" height="33" viewBox="0 0 12 11" aria-hidden="true" shape-rendering="crispEdges">
             <path fill="#d82d58" d="M1 1h1V0h3v1h2V0h3v1h1v1h1v4h-1v1h-1v1H9v1H8v1H7v1H5v-1H4V9H3V8H2V7H1V6H0V2h1z"/>
             <path fill="#ff5472" d="M1 1h1V0h3v1h2V0h3v1h1v4h-1v1H9v1H8v1H7v1H5V8H4V7H3V6H2V5H1V4H0V2h1z"/>
@@ -106,19 +141,19 @@
         <div class="credit">
           <div>
             <strong>•🫪-🙂‍↕️Emo🫫Pixel-🫪•</strong>
-            <p>За рисунки эмодзи и помощь в исправлении ошибок.</p>
+            <p>{{artCredit}}</p>
           </div>
           <div class="examples" aria-hidden="true">🤧🥴😒😧😠</div>
         </div>
         <div class="credit">
           <div>
             <strong class="cat">🐱</strong>
-            <p>За десять пиксельных котиков с холста 10k.</p>
+            <p>{{catCredit}}</p>
           </div>
           <div class="examples" aria-hidden="true">😺😹😻😼🙀</div>
         </div>
       </section>
     </main>
-    <footer><a href="#downloads">К форматам шрифта ↑</a><a href="#">Наверх ↑</a></footer>
+    <footer><a href="#downloads">{{back}} ↑</a><a href="#">{{top}} ↑</a></footer>
   </body>
 </html>

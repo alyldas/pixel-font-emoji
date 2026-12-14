@@ -1,10 +1,7 @@
-const viewer = document.querySelector(".viewer");
-const preview = document.querySelector("#large");
-const tiles = document.querySelector("#tiles");
-export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Искры разлетаются от центра рисунка и удаляются после вспышки.
-function scatterPixels(duration) {
+function scatterPixels(preview, duration) {
   const colors = ["#ffcc39", "#a28bff", "#fff", "#63edce"];
   const radius = preview.offsetWidth / 2;
   const count = 16;
@@ -26,8 +23,7 @@ function scatterPixels(duration) {
   }
 }
 
-export function showPreview(direction = 0) {
-  viewer.classList.remove("waiting");
+export function showPreview(preview, direction = 0) {
   if (reducedMotion.matches) {
     return;
   }
@@ -45,7 +41,7 @@ export function showPreview(direction = 0) {
     ],
     { duration: direction ? 380 : 320, easing: "ease-out" },
   );
-  scatterPixels(direction ? 460 : 380);
+  scatterPixels(preview, direction ? 460 : 380);
 }
 
 // Наблюдатель перестаёт следить за каждым элементом после первого появления.
@@ -75,10 +71,13 @@ function reveal(element, delay) {
   element.classList.replace("waiting", "reveal");
 }
 
-export function startAnimations(fontReady) {
+export function startAnimations(viewer, preview, tiles, fontReady) {
+  if (reducedMotion.matches || !window.IntersectionObserver) {
+    return;
+  }
   const started = performance.now();
   const stagger = 60;
-  let galleryAt = 0;
+  const galleryAt = window.scrollY < 40 ? started + 540 : started;
   let nextRevealAt = 0;
 
   // При прокрутке сразу к галерее не ждём завершения заставки.
@@ -87,7 +86,8 @@ export function startAnimations(fontReady) {
     setTimeout(
       () => {
         if (viewer.classList.contains("waiting")) {
-          showPreview();
+          viewer.classList.remove("waiting");
+          showPreview(preview);
         }
       },
       Math.max(0, started + 300 - performance.now()),
@@ -95,21 +95,20 @@ export function startAnimations(fontReady) {
   });
 
   onVisible([document.querySelector(".bar")], ([bar]) => {
-    const now = performance.now();
-    const delay = window.scrollY < 40 ? Math.max(0, started + 540 - now) : 0;
-    galleryAt = now + delay + stagger;
-    reveal(bar, delay);
+    reveal(bar, Math.max(0, galleryAt - performance.now()));
   });
 
   onVisible(tiles.children, async (icons) => {
     await fontReady;
-    const delay = Math.max(0, galleryAt - performance.now());
+    const delay = Math.max(0, galleryAt + stagger - performance.now());
     const step = Math.min(10, 240 / icons.length);
     icons.forEach((icon, index) => reveal(icon, delay + index * step));
   });
 
   // При быстрой прокрутке продолжаем очередь с последней видимой строки.
-  const rows = document.querySelectorAll("#history h2, #history li, #credits h2, .credit, footer");
+  const rows = document.querySelectorAll(
+    "#usage, #history h2, #history li, #credits h2, .credit, footer",
+  );
   onVisible(rows, (entries) => {
     const now = performance.now();
     nextRevealAt = Math.max(now, nextRevealAt);

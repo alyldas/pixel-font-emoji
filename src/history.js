@@ -1,5 +1,3 @@
-const dates = new Intl.DateTimeFormat("ru-RU", { timeZone: "UTC" });
-
 export function escapeHtml(text) {
   return text
     .replaceAll("&", "&amp;")
@@ -15,18 +13,48 @@ function change(label, emoji) {
   return `<div>${label} <span>${emoji.map(escapeHtml).join(" ")}</span></div>`;
 }
 
-export function renderRelease(release) {
-  const { version, date, added, updated, removed, notes } = release;
-  const changes = [
-    change(added.length === 1 ? "Добавлен" : "Добавлены", added),
-    change(updated.length === 1 ? "Обновлён" : "Обновлены", updated),
-    change(removed.length === 1 ? "Удалён" : "Удалены", removed),
-    ...notes.map((note) => `<div>${escapeHtml(note)}</div>`),
-  ].join("");
+// Привязка к исходному тексту исключает показ устаревшего перевода при правке заметки.
+const notesEn = new Map([
+  [
+    "Рисунок уточнён по замечанию автора.",
+    "The artwork was revised based on the artist’s feedback.",
+  ],
+  [
+    "Для нового рисунка сохранён прозрачный фон.",
+    "The new artwork retains its transparent background.",
+  ],
+  ["Рисунки сверены с холстом 1k.", "The artwork was checked against the 1k canvas."],
+  [
+    "Убраны полосы между оттенками, контуры стали чётче.",
+    "Removed seams between shades and sharpened outlines.",
+  ],
+  ["Новые выражения собраны с холста 1k.", "The new expressions came from the 1k canvas."],
+  ["Для каждого эмодзи оставлен один вариант.", "Kept one design per emoji."],
+  ["Исправлены соответствия рисунков символам Unicode.", "Corrected the Unicode mappings."],
+]);
 
+function renderNote(note, english) {
+  if (english && !notesEn.has(note)) {
+    return `<div lang="ru">${escapeHtml(note)}</div>`;
+  }
+  return `<div>${escapeHtml(english ? notesEn.get(note) : note)}</div>`;
+}
+
+export function renderRelease(release, lang = "ru") {
+  const { version, date, added, updated, removed, notes } = release;
+  const english = lang === "en";
+  const changes = [
+    change(english ? "Added" : added.length === 1 ? "Добавлен" : "Добавлены", added),
+    change(english ? "Updated" : updated.length === 1 ? "Обновлён" : "Обновлены", updated),
+    change(english ? "Removed" : removed.length === 1 ? "Удалён" : "Удалены", removed),
+    ...notes.map((note) => renderNote(note, english)),
+  ].join("");
+  const dateText = new Date(date).toLocaleDateString(english ? "en-GB" : "ru-RU", {
+    timeZone: "UTC",
+  });
   return `<li>
     <b>v${escapeHtml(version)}</b>
-    <time datetime="${escapeHtml(date)}">${dates.format(new Date(date))}</time>
-    <div>${changes || "Обновлён шрифт."}</div>
+    <time datetime="${escapeHtml(date)}">${dateText}</time>
+    <div>${changes || (english ? "Font updated." : "Обновлён шрифт.")}</div>
   </li>`;
 }

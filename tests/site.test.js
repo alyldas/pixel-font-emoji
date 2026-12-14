@@ -12,9 +12,9 @@ const origin = "https://pixelfont.ru/";
 test("Галерея и история доступны без JavaScript", () => {
   assert.ok(emoji.length > 0);
   assert.equal(new Set(emoji).size, emoji.length);
-  assert.ok(html.includes(`<sup>${emoji.length}</sup>`));
+  assert.ok(html.includes(`<sup aria-live="polite">${emoji.length}</sup>`));
   assert.ok(html.includes(`id="version">v${history[0].version}<`));
-  const buttons = [...html.matchAll(/data-index="\d+"[^>]*><span>(.*?)<\/span>/g)];
+  const buttons = [...html.matchAll(/data-code="[^"]+"[^>]*><span>(.*?)<\/span>/g)];
   assert.deepEqual(
     buttons.map((match) => match[1]),
     emoji,
@@ -42,7 +42,10 @@ test("Благодарности обоим игрокам видны между
   assert.ok(credits.index > html.indexOf('<section id="history">'));
   assert.ok(credits.index < html.indexOf("<footer>"));
   const names = [...credits[1].matchAll(/<strong[^>]*>(.*?)<\/strong>/g)];
-  assert.deepEqual(names.map((match) => match[1]), ["•🫪-🙂‍↕️Emo🫫Pixel-🫪•", "🐱"]);
+  assert.deepEqual(
+    names.map((match) => match[1]),
+    ["•🫪-🙂‍↕️Emo🫫Pixel-🫪•", "🐱"],
+  );
 });
 
 test("Ссылки и метаданные соответствуют последнему релизу", () => {
@@ -81,4 +84,35 @@ test("Превью, иконки и манифест попали в сборк�
   const ico = readFileSync("dist/favicon.ico");
   assert.deepEqual([ico[6], ico[22], ico[38]], [16, 32, 48]);
   assert.match(readFileSync("dist/logo.svg", "utf8"), /viewBox="0 0 16 16"/);
+});
+
+test("Языковые версии ссылаются друг на друга и содержат один и тот же релиз", () => {
+  const sitemap = readFileSync("dist/sitemap.xml", "utf8");
+  const english = readFileSync("dist/en/index.html", "utf8");
+  for (const [lang, page, url] of [
+    ["ru", html, origin],
+    ["en", english, origin + "en/"],
+  ]) {
+    assert.ok(page.includes(`<html lang="${lang}">`));
+    assert.ok(page.includes(`rel="canonical" href="${url}"`));
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`));
+    assert.ok(page.includes(`hreflang="ru" href="${origin}"`));
+    assert.ok(page.includes(`hreflang="en" href="${origin}en/"`));
+    assert.ok(page.includes(`href="/font.woff2?v=${history[0].version}"`));
+    assert.ok(page.includes(`/font.woff?v=${history[0].version}`));
+    assert.equal(page.match(/data-code="/g).length, emoji.length);
+    assert.ok(page.includes('href="/OFL.txt"'));
+    assert.doesNotMatch(page, /{{\w+}}/);
+  }
+  assert.ok(english.includes("Release history"));
+  assert.ok(english.includes("The new expressions came from the 1k canvas."));
+  assert.match(
+    readFileSync("dist/OFL.txt", "utf8"),
+    /Copyright 2026 The Pixel Font Emoji Project Contributors/,
+  );
+});
+
+test("Будущие примечания без перевода сохраняют язык оригинала", () => {
+  const row = renderRelease({ ...history[0], notes: ["Новый <текст>"] }, "en");
+  assert.ok(row.includes('<div lang="ru">Новый &lt;текст&gt;</div>'));
 });
