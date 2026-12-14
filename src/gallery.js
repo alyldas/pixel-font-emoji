@@ -1,55 +1,156 @@
-import { reducedMotion, showPreview } from "./animations.js";
+import { showPreview } from "./animations.js";
 
-const viewer = document.querySelector(".viewer");
-const preview = document.querySelector("#large");
-const unicode = document.querySelector("#unicode");
-const next = document.querySelector("#next");
-const tiles = document.querySelector("#tiles");
-const slider = document.querySelector("#size");
-const output = document.querySelector("output");
-const glyphs = Array.from(tiles.children, (tile) => tile.textContent);
-let selected = glyphs.indexOf(preview.textContent);
-
-function select(position) {
-  const direction = Math.sign(position - selected);
-  tiles.children[selected].setAttribute("aria-pressed", false);
-  selected = (position + glyphs.length) % glyphs.length;
-  const tile = tiles.children[selected];
-  tile.setAttribute("aria-pressed", true);
-  preview.textContent = glyphs[selected];
-  unicode.textContent = tile.title;
-  showPreview(direction);
+function normalize(value) {
+  return value.toLowerCase().replaceAll("ё", "е").replaceAll("\uFE0F", "").trim();
 }
 
-function selectNext() {
-  select(selected + 1);
+function fragment(tile) {
+  return "#emoji-" + tile.dataset.code.toLowerCase().replaceAll("u+", "").replaceAll(" ", "-");
 }
 
-function updateSize() {
-  const size = slider.valueAsNumber;
-  const progress = (size - slider.min) / (slider.max - slider.min);
-  slider.style.setProperty("--progress", progress * 100 + "%");
-  tiles.style.setProperty("--size", size + "px");
-  output.value = size + " px";
-}
+export function initGallery(tiles, preview) {
+  const byId = (id) => document.getElementById(id);
+  const buttons = Array.from(tiles.children);
+  const dialog = document.querySelector("dialog");
+  const glyph = byId("glyph");
+  const search = byId("search");
+  const slider = byId("size");
+  const keywords = buttons.map((tile) =>
+    normalize(
+      [
+        tile.textContent,
+        tile.ariaLabel,
+        tile.dataset.keywords,
+        tile.dataset.code,
+        fragment(tile),
+      ].join(" "),
+    ),
+  );
+  let matches = buttons;
+  let selected = tiles.querySelector('[aria-pressed="true"]');
 
-export function initGallery() {
-  unicode.textContent = tiles.children[selected].title;
-  tiles.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
-    if (!button) {
+  function select(tile, direction = 0) {
+    selected.setAttribute("aria-pressed", "false");
+    selected = tile;
+    selected.setAttribute("aria-pressed", "true");
+    preview.textContent = tile.textContent;
+    byId("unicode").textContent = tile.dataset.code;
+    if (dialog.open) {
+      glyph.textContent = tile.textContent;
+      byId("emoji-name").textContent = tile.ariaLabel;
+      byId("code").textContent = tile.dataset.code;
+      dialog.querySelector(".feedback").textContent = "";
+      showPreview(glyph, direction);
+    } else if (direction) {
+      showPreview(preview, direction);
+    }
+  }
+
+  function step(direction) {
+    const list = dialog.open ? matches : buttons;
+    const index = (list.indexOf(selected) + direction + list.length) % list.length;
+    select(list[index], direction);
+    if (dialog.open) {
+      history.replaceState(history.state, "", fragment(selected));
+    }
+  }
+
+  function filter() {
+    const words = normalize(search.value).split(/\s+/);
+    matches = buttons.filter((tile, index) => {
+      tile.hidden = !words.every((word) => keywords[index].includes(word));
+      return !tile.hidden;
+    });
+    document.querySelector("#gallery sup").textContent = matches.length;
+    byId("empty").hidden = matches.length !== 0;
+  }
+
+  function updateSize() {
+    const size = slider.valueAsNumber;
+    const progress = (size - slider.min) / (slider.max - slider.min);
+    slider.style.setProperty("--progress", progress * 100 + "%");
+    tiles.style.setProperty("--size", size + "px");
+    document.querySelector("output").value = size + " px";
+  }
+
+  // Одна запись в истории на весь просмотр. Назад возвращает к исходной плитке.
+  function syncDialog() {
+    const tile = buttons.find((button) => fragment(button) === location.hash.toLowerCase());
+    if (!tile) {
+      dialog.close();
       return;
     }
-    select(Number(button.dataset.index));
-    viewer.scrollIntoView({
-      block: "center",
-      behavior: reducedMotion.matches ? "instant" : "smooth",
-    });
-    next.focus({ preventScroll: true });
-  });
+    if (tile.hidden) {
+      search.value = "";
+      filter();
+    }
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    select(tile);
+  }
+
+  function close() {
+    if (history.state?.gallery) {
+      history.back();
+    } else {
+      history.replaceState(null, "", location.pathname + location.search);
+      dialog.close();
+    }
+  }
+
+  select(selected);
   updateSize();
+  filter();
+  syncDialog();
+  search.addEventListener("input", filter);
   slider.addEventListener("input", updateSize);
-  document.querySelector("#prev").addEventListener("click", () => select(selected - 1));
-  next.addEventListener("click", selectNext);
-  preview.addEventListener("click", selectNext);
+  tiles.addEventListener("click", (event) => {
+    const tile = event.target.closest("button");
+    if (tile) {
+      history.pushState({ gallery: true }, "", fragment(tile));
+      syncDialog();
+    }
+  });
+  window.addEventListener("hashchange", syncDialog);
+  byId("close").addEventListener("click", close);
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    close();
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) {
+      close();
+    }
+  });
+  for (const button of [preview, byId("next"), byId("following")]) {
+    button.addEventListener("click", () => step(1));
+  }
+  for (const button of [byId("prev"), byId("previous")]) {
+    button.addEventListener("click", () => step(-1));
+  }
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      step(event.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
+  let start;
+  const stage = dialog.querySelector(".stage");
+  stage.addEventListener("pointerdown", (event) => {
+    if (event.target.closest("button")) {
+      return;
+    }
+    start = event.clientX;
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener("pointerup", (event) => {
+    if (!stage.hasPointerCapture(event.pointerId)) {
+      return;
+    }
+    const distance = event.clientX - start;
+    if (Math.abs(distance) > 40) {
+      step(distance < 0 ? 1 : -1);
+    }
+  });
 }

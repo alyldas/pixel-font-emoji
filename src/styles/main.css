@@ -1,8 +1,3 @@
-@font-face {
-  font-family: PixelPlaceEmoji;
-  src: url(/font.woff2) format("woff2");
-  font-display: swap;
-}
 * {
   box-sizing: border-box;
 }
@@ -212,6 +207,7 @@ small {
   background: radial-gradient(#46415d 1px, transparent 1.5px) center/18px 18px;
 }
 #large,
+#glyph,
 #tiles,
 li span {
   font-family: PixelPlaceEmoji, sans-serif;
@@ -283,7 +279,7 @@ li span {
 .controls button:hover {
   background: var(--accent);
 }
-code {
+.controls code {
   font: 15px var(--mono);
   letter-spacing: 0.5px;
   text-align: center;
@@ -324,7 +320,7 @@ label {
     )
     center/100% 5px no-repeat;
 }
-input::-webkit-slider-thumb {
+#size::-webkit-slider-thumb {
   appearance: none;
   width: 18px;
   height: 18px;
@@ -335,7 +331,7 @@ input::-webkit-slider-thumb {
     0 0 0 1px var(--accent),
     0 2px 4px #211e3526;
 }
-input::-moz-range-thumb {
+#size::-moz-range-thumb {
   width: 12px;
   height: 12px;
   border: 3px solid white;
@@ -359,7 +355,7 @@ section {
   --size: 50px;
   --padding: 32px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(calc(var(--size) + var(--padding)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--size) + var(--padding)), 1fr));
   gap: 9px;
   margin: 24px 0 70px;
 }
@@ -444,7 +440,12 @@ li span {
 .credit strong {
   display: block;
   color: var(--accent);
-  font: 750 21px/32px PixelPlaceEmoji, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font:
+    750 21px/32px PixelPlaceEmoji,
+    -apple-system,
+    BlinkMacSystemFont,
+    Arial,
+    sans-serif;
   white-space: nowrap;
 }
 .credit .cat {
@@ -455,7 +456,9 @@ li span {
   font-size: 17px;
 }
 .examples {
-  font: 42px/1 PixelPlaceEmoji, sans-serif;
+  font:
+    42px/1 PixelPlaceEmoji,
+    sans-serif;
   white-space: nowrap;
   letter-spacing: 16px;
   margin-right: -16px;
@@ -609,14 +612,11 @@ footer {
   .star {
     left: 8%;
   }
-  code {
+  .controls code {
     font-size: 12px;
   }
 }
 @media (max-width: 370px) {
-  nav a:first-child {
-    display: none;
-  }
   .formats a {
     font-size: 13px;
     gap: 4px;
