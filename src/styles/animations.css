@@ -1,0 +1,219 @@
+/* До старта модуля галерея не мелькает. При сбое загрузки контент откроется сам. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not(.ready) :is(.bar, #tiles, #history, footer) {
+    animation: fade 160ms 1s backwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --quick: 160ms;
+    --enter: 240ms;
+    --soft: 320ms;
+  }
+  a,
+  button {
+    transition-property: color, background-color, border-color, box-shadow, text-decoration-color;
+    transition-duration: var(--quick);
+  }
+  .formats a {
+    transition-property: translate, box-shadow;
+    transition-timing-function: ease-out;
+  }
+  /* Сохраняем область наведения у нижнего края при подъёме кнопки. */
+  .formats a::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -4px;
+    border-radius: inherit;
+  }
+  .formats a:is(:hover, :focus-visible) {
+    translate: 0 -3px;
+    box-shadow:
+      0 7px var(--edge),
+      0 10px 14px #211e3514;
+  }
+  .formats a:active {
+    translate: 0 1px;
+    box-shadow: 0 3px var(--edge);
+    transition-duration: 0.07s;
+  }
+}
+
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+}
+#tiles span,
+h1 span,
+h1 em {
+  display: inline-block;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes title-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes assemble {
+  from {
+    opacity: 0;
+    transform: translate(-5px, -5px);
+    box-shadow:
+      15px 0,
+      0 15px,
+      15px 15px;
+  }
+}
+@keyframes format-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes tilt {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-2px) rotate(-6deg) scale(1.07);
+  }
+}
+@keyframes write {
+  from {
+    clip-path: inset(-20% 100% -30% -5%);
+  }
+  to {
+    clip-path: inset(-20% -5% -30% -5%);
+  }
+}
+@keyframes twinkle {
+  0%,
+  65%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  75% {
+    scale: 0.5;
+    opacity: 0.5;
+  }
+  88% {
+    scale: 1.18;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  header {
+    animation: fade var(--soft) ease-in-out backwards;
+  }
+  nav a {
+    transition:
+      background-size var(--quick) steps(7),
+      color var(--quick);
+  }
+  .label i::before {
+    animation: assemble 0.12s steps(5) backwards;
+  }
+  .label span {
+    animation: write var(--quick) 0.02s steps(10) backwards;
+  }
+  #version {
+    animation: write 0.11s 0.11s steps(6) backwards;
+  }
+  h1 span {
+    animation: write var(--enter) steps(12) backwards;
+  }
+  h1 em {
+    transform-origin: left center;
+    animation: title-pop var(--enter) 0.12s ease-out backwards;
+  }
+  .hero p {
+    animation: fade var(--enter) 0.18s ease-out backwards;
+  }
+  #download-title {
+    animation: fade var(--quick) 0.24s ease-out backwards;
+  }
+  .formats a {
+    animation: format-in var(--enter) 0.36s ease-out backwards;
+  }
+  .formats a:nth-child(2) {
+    animation-delay: 0.42s;
+  }
+  .formats a:nth-child(3) {
+    animation-delay: 0.48s;
+  }
+  .formats a:nth-child(4) {
+    animation-delay: 0.54s;
+  }
+  .star {
+    animation: twinkle 3s steps(5) infinite;
+  }
+  .star:nth-child(3) {
+    animation-delay: -1s;
+  }
+  .star:nth-child(4) {
+    animation-delay: -2s;
+  }
+  .waiting {
+    opacity: 0;
+  }
+  .viewer {
+    transition: opacity var(--soft) ease-in-out;
+  }
+  #tiles .waiting {
+    pointer-events: none;
+  }
+  #tiles .reveal {
+    animation: fade var(--quick) ease-out backwards;
+  }
+  .bar.reveal,
+  #history h2.reveal,
+  footer.reveal {
+    animation: rise var(--enter) ease-out backwards;
+  }
+  #history li.reveal {
+    animation: rise var(--quick) ease-out backwards;
+  }
+  :is(header, .hero p, .bar, footer):focus-within,
+  .formats a:focus-visible,
+  #tiles button:focus-visible {
+    opacity: 1 !important;
+  }
+  #tiles:not(:hover) button:focus-visible span {
+    animation: tilt var(--quick) ease-out forwards;
+  }
+  @media (hover: hover) {
+    #tiles button:hover span {
+      animation: tilt var(--quick) ease-out forwards;
+    }
+  }
+}
