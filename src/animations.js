@@ -1,57 +1,7 @@
-"use strict";
-
 const viewer = document.querySelector(".viewer");
 const preview = document.querySelector("#large");
-const unicode = document.querySelector("#unicode");
-const next = document.querySelector("#next");
 const tiles = document.querySelector("#tiles");
-const slider = document.querySelector("#size");
-const output = document.querySelector("output");
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let selected = glyphs.indexOf(preview.textContent);
-
-function codePoints(emoji) {
-  return Array.from(emoji, (char) => "U+" + char.codePointAt(0).toString(16).toUpperCase()).join(
-    " ",
-  );
-}
-
-function createTile(emoji, index) {
-  const button = document.createElement("button");
-  const icon = document.createElement("span");
-  icon.textContent = emoji;
-  button.append(icon);
-  button.title = codePoints(emoji);
-  button.setAttribute("aria-pressed", index === selected);
-  button.addEventListener("click", () => {
-    select(index);
-    viewer.scrollIntoView({
-      block: "center",
-      behavior: reducedMotion.matches ? "instant" : "smooth",
-    });
-    next.focus({ preventScroll: true });
-  });
-  return button;
-}
-
-function select(position) {
-  const direction = Math.sign(position - selected);
-  tiles.children[selected].setAttribute("aria-pressed", false);
-  selected = (position + glyphs.length) % glyphs.length;
-  const tile = tiles.children[selected];
-  tile.setAttribute("aria-pressed", true);
-  preview.textContent = glyphs[selected];
-  unicode.textContent = tile.title;
-  showPreview(direction);
-}
-
-function updateSize() {
-  const size = slider.valueAsNumber;
-  const progress = (size - slider.min) / (slider.max - slider.min);
-  slider.style.setProperty("--progress", progress * 100 + "%");
-  tiles.style.setProperty("--size", size + "px");
-  output.value = size + " px";
-}
+export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // Искры разлетаются от центра рисунка и удаляются после вспышки.
 function scatterPixels(duration) {
@@ -76,7 +26,7 @@ function scatterPixels(duration) {
   }
 }
 
-function showPreview(direction = 0) {
+export function showPreview(direction = 0) {
   viewer.classList.remove("waiting");
   if (reducedMotion.matches) {
     return;
@@ -125,7 +75,7 @@ function reveal(element, delay) {
   element.classList.replace("waiting", "reveal");
 }
 
-function startAnimations(fontReady) {
+export function startAnimations(fontReady) {
   const started = performance.now();
   const stagger = 60;
   let galleryAt = 0;
@@ -168,32 +118,3 @@ function startAnimations(fontReady) {
     }
   });
 }
-
-function init() {
-  for (const count of document.querySelectorAll("[data-count]")) {
-    count.textContent = glyphs.length;
-  }
-  document.querySelector("#version").textContent = document.querySelector("#history b").textContent;
-  tiles.append(...glyphs.map(createTile));
-  unicode.textContent = tiles.children[selected].title;
-  updateSize();
-  slider.addEventListener("input", updateSize);
-  document.querySelector("#prev").addEventListener("click", () => select(selected - 1));
-  next.addEventListener("click", () => select(selected + 1));
-  preview.addEventListener("click", () => {
-    // Ненулевое смещение исключает повтор текущего эмодзи.
-    select(selected + 1 + Math.floor(Math.random() * (glyphs.length - 1)));
-  });
-
-  // При ошибке загрузки оставляем системный эмодзи.
-  const fontReady = document.fonts
-    .load("50px PixelPlaceEmoji", preview.textContent)
-    .catch(() => []);
-  if (reducedMotion.matches || !window.IntersectionObserver) {
-    fontReady.then(() => viewer.classList.remove("waiting"));
-    return;
-  }
-  startAnimations(fontReady);
-}
-
-init();

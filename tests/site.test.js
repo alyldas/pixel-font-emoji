@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import { renderRelease } from "../src/history.js";
+
+const html = readFileSync("dist/index.html", "utf8");
+const { emoji, sizes } = JSON.parse(readFileSync("src/data/emoji.json"));
+const history = JSON.parse(readFileSync("src/data/changelog.json"));
+const origin = "https://pixelfont.ru/";
+
+test("Галерея и история доступны без JavaScript", () => {
+  assert.ok(emoji.length > 0);
+  assert.equal(new Set(emoji).size, emoji.length);
+  assert.ok(html.includes(`<sup>${emoji.length}</sup>`));
+  assert.ok(html.includes(`id="version">v${history[0].version}<`));
+  const buttons = [...html.matchAll(/data-index="\d+"[^>]*><span>(.*?)<\/span>/g)];
+  assert.deepEqual(
+    buttons.map((match) => match[1]),
+    emoji,
+  );
+  assert.deepEqual(
+    [...html.matchAll(/<b>v(.*?)<\/b>/g)].map((match) => match[1]),
+    history.map((entry) => entry.version),
+  );
+  assert.doesNotMatch(html, /{{\w+}}/);
+});
+
+test("Примечания к релизу вставлены как текст", () => {
+  const release = renderRelease({ ...history[0], notes: ["<script>&"] });
+  assert.match(release, /&lt;script&gt;&amp;/);
+});
+
+test("Ссылки и метаданные соответствуют последнему релизу", () => {
+  const schema = JSON.parse(
+    html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1],
+  );
+  assert.equal(schema.url, origin);
+  assert.equal(schema.version, history[0].version);
+  assert.equal(schema.dateModified, history[0].date);
+  assert.ok(html.includes(`rel="canonical" href="${origin}"`));
+  assert.equal(readFileSync("dist/CNAME", "utf8").trim(), new URL(origin).hostname);
+  assert.ok(readFileSync("dist/sitemap.xml", "utf8").includes(`<loc>${origin}</loc>`));
+  assert.ok(readFileSync("dist/robots.txt", "utf8").includes(origin + "sitemap.xml"));
+  const signatures = { woff2: "wOF2", woff: "wOFF", otf: "OTTO", ttf: "\x00\x01\x00\x00" };
+  for (const [format, signature] of Object.entries(signatures)) {
+    const file = "font." + format;
+    const bytes = readFileSync("dist/" + file);
+    assert.equal(bytes.length, sizes[format]);
+    assert.equal(bytes.toString("ascii", 0, 4), signature);
+    assert.ok(html.includes(`href="/${file}" download`));
+    const item = schema.encoding.find((item) => item.contentUrl === origin + file);
+    assert.equal(item.contentSize, bytes.length + " B");
+  }
+});
+
+test("Превью, иконки и манифест попали в сборку", () => {
+  const manifest = JSON.parse(readFileSync("dist/site.webmanifest"));
+  for (const icon of [
+    ...manifest.icons,
+    { src: "/apple-touch-icon.png", sizes: "180x180" },
+    { src: "/share.png", sizes: "1200x630" },
+  ]) {
+    const bytes = readFileSync("dist" + icon.src);
+    assert.equal(bytes.readUInt32BE(16) + "x" + bytes.readUInt32BE(20), icon.sizes);
+  }
+  const ico = readFileSync("dist/favicon.ico");
+  assert.deepEqual([ico[6], ico[22], ico[38]], [16, 32, 48]);
+  assert.match(readFileSync("dist/logo.svg", "utf8"), /viewBox="0 0 16 16"/);
+});
