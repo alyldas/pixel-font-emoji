@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="logo.svg" />
+    <title>Pixel Font Emoji — цветной пиксельный шрифт</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="glyphs.js"></script>
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="#" class="brand">
+        <img src="logo.svg" alt="" width="32" height="32" />
+        Pixel Font
+      </a>
+      <nav><a href="#gallery">Галерея</a><a href="#history">История версий</a></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <div class="label">
+            <i aria-hidden="true"></i>
+            <span>ЦВЕТНОЙ ШРИФТ</span>
+            <span id="version"></span>
+          </div>
+          <h1><span>Pixel Font</span><br /><em>Emoji</em></h1>
+          <p>
+            На холстах
+            <a href="https://pixelplace.ru/" target="_blank" rel="noopener noreferrer">PixelPlace</a>
+            рисунки появляются, меняются и со временем исчезают. Некоторые из них нам захотелось сохранить.
+          </p>
+          <p>
+            Так появился Pixel Font Emoji — коллекция из <span data-count></span> пиксельных
+            смайликов, созданных игроками. И это только начало!
+          </p>
+          <div id="downloads" role="group" aria-labelledby="download-title">
+            <strong id="download-title">Скачать шрифт</strong>
+            <div class="formats">
+              <a href="./font.woff2" download aria-label="Скачать WOFF2 для сайта, 17 КБ">
+                <svg viewBox="0 0 22 22" aria-hidden="true">
+                  <path id="arrow" d="M11 1v13m-5-5 5 5 5-5M3 14v5h16v-5" />
+                </svg>
+                <span>WOFF2<small>17 КБ</small></span>
+              </a>
+              <a href="./font.woff" download aria-label="Скачать WOFF для сайта, 27 КБ">
+                <svg viewBox="0 0 22 22" aria-hidden="true"><use href="#arrow" /></svg>
+                <span>WOFF<small>27 КБ</small></span>
+              </a>
+              <a href="./font.otf" download aria-label="Скачать OTF для установки, 111 КБ">
+                <svg viewBox="0 0 22 22" aria-hidden="true"><use href="#arrow" /></svg>
+                <span>OTF<small>111 КБ</small></span>
+              </a>
+              <a href="./font.ttf" download aria-label="Скачать TTF для установки, 152 КБ">
+                <svg viewBox="0 0 22 22" aria-hidden="true"><use href="#arrow" /></svg>
+                <span>TTF<small>152 КБ</small></span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="viewer waiting">
+          <div class="stage">
+            <button id="large" title="Случайный эмодзи" aria-label="Случайный эмодзи">😎</button>
+            <span class="star"></span><span class="star"></span><span class="star"></span>
+          </div>
+          <div class="controls">
+            <button id="prev" aria-label="Предыдущий эмодзи">←</button>
+            <code id="unicode" aria-live="polite"></code>
+            <button id="next" aria-label="Следующий эмодзи">→</button>
+          </div>
+        </div>
+      </section>
+      <section id="gallery">
+        <div class="bar">
+          <h2>Галерея <sup data-count></sup></h2>
+          <label for="size">
+            Размер
+            <input id="size" type="range" min="25" max="100" step="5" value="50" />
+            <output for="size"></output>
+          </label>
+        </div>
+        <div id="tiles" role="group" aria-label="Выберите эмодзи для просмотра"></div>
+      </section>
+      <section id="history">
+        <h2>История версий</h2>
+        <ol>
+          <li>
+            <b>v0.6.1</b><time datetime="2026-12-08">08.12.2026</time>
+            <div>Исправлен рисунок <span>🥴</span> по уточнению автора.</div>
+          </li>
+          <li>
+            <b>v0.6.0</b><time datetime="2026-12-08">08.12.2026</time>
+            <div>
+              Добавлены <span>🤧</span> и десять котиков. Обновлён <span>🥴</span>
+              <div class="strip">🐱😺😸😹😻😼😽🙀😿😾</div>
+            </div>
+          </li>
+          <li>
+            <b>v0.5.0</b><time datetime="2026-12-02">02.12.2026</time>
+            <div>Добавлен <span>😠</span> и исправлены <span>😒 😧</span></div>
+          </li>
+          <li>
+            <b>v0.4.0</b><time datetime="2026-11-23">23.11.2026</time>
+            <div>Добавлен <span>🥵</span> с прозрачным фоном.</div>
+          </li>
+          <li>
+            <b>v0.3.2</b><time datetime="2026-11-23">23.11.2026</time>
+            <div>Исправлены рисунки <span>🤪 🤥</span></div>
+          </li>
+          <li>
+            <b>v0.3.1</b><time datetime="2026-11-23">23.11.2026</time>
+            <div>Убраны полосы между оттенками, контуры стали чётче.</div>
+          </li>
+          <li>
+            <b>v0.3.0</b><time datetime="2026-11-23">23.11.2026</time>
+            <div>
+              Добавлены 18 выражений с холста 1k.
+              <div class="strip">😇😉😴😪😷🤒🤕🤢🤮🥶😵‍💫🫨🤠🤑🥸😎🤓🤡</div>
+            </div>
+          </li>
+          <li>
+            <b>v0.2.0</b><time datetime="2026-09-28">28.09.2026</time>
+            <div>
+              Добавлены десять рисунков. Для каждого эмодзи оставлен один вариант.
+              <div class="strip">😀😃😄😁😆😂🤣🫩🫪🫫</div>
+            </div>
+          </li>
+          <li>
+            <b>v0.1.1</b><time datetime="2026-09-28">28.09.2026</time>
+            <div>Исправлены соответствия рисунков символам Unicode.</div>
+          </li>
+        </ol>
+      </section>
+    </main>
+    <footer><a href="#downloads">К форматам шрифта ↑</a><a href="#">Наверх ↑</a></footer>
+  </body>
+</html>
