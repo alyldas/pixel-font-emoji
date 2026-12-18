@@ -16,6 +16,18 @@ function change(label, emoji) {
 // Привязка к исходному тексту исключает показ устаревшего перевода при правке заметки.
 const notesEn = new Map([
   [
+    "😈 — изменены цвет и выражение лица.",
+    "😈 — Updated the color and facial expression.",
+  ],
+  [
+    "😭 — изменена форма рта.",
+    "😭 — Changed the shape of the mouth.",
+  ],
+  [
+    "🤩 — изменены звёзды и улыбка, добавлен язык.",
+    "🤩 — Updated the stars and smile, and added a tongue.",
+  ],
+  [
     "😥 — брови опущены на один пиксель.",
     "😥 — Lowered the eyebrows by one pixel.",
   ],
