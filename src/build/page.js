@@ -39,13 +39,19 @@ function download(file, text) {
 function gallery(emoji, lang, preview) {
   const source = import.meta.resolve(`cldr-annotations-full/annotations/${lang}/annotations.json`);
   const { annotations } = JSON.parse(read(new URL(source))).annotations;
+  // В CLDR названия флагов и клавиши 10 хранятся отдельно от основных аннотаций.
+  const derivedSource = import.meta.resolve(
+    `cldr-annotations-derived-full/annotationsDerived/${lang}/annotations.json`,
+  );
+  const derived = JSON.parse(read(new URL(derivedSource))).annotationsDerived.annotations;
   return emoji
     .map((glyph) => {
       const code = Array.from(
         glyph,
         (c) => "U+" + c.codePointAt(0).toString(16).toUpperCase(),
       ).join(" ");
-      const entry = annotations[glyph.replaceAll("\uFE0F", "")];
+      const key = glyph.replaceAll("\uFE0F", "");
+      const entry = annotations[key] ?? derived[key];
       const name = escapeHtml(entry?.tts?.[0] ?? code);
       const keywords = escapeHtml(entry?.default?.join(" ") ?? "");
       return `<button data-code="${code}" data-keywords="${keywords}" aria-label="${name}" title="${name} · ${code}" aria-haspopup="dialog" aria-pressed="${glyph === preview}"><span>${escapeHtml(glyph)}</span></button>`;

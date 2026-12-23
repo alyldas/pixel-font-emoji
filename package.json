@@ -14,6 +14,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
+    "cldr-annotations-derived-full": "^49.0.0",
     "cldr-annotations-full": "^49.0.0",
     "vite": "^8.4.3"
   }
