@@ -40,6 +40,19 @@ test("Поиск и постоянная ссылка работают в обе
   await expect(page.locator("#tiles button:visible")).toHaveText("😎");
 });
 
+for (const [path, query, glyph] of [
+  ["/", "Армения", "🇦🇲"],
+  ["/en/", "Armenia", "🇦🇲"],
+  ["/", "клавиши 10", "🔟"],
+  ["/en/", "keycap 10", "🔟"],
+]) {
+  test(`Поиск по названию «${query}» на странице ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await page.locator("#search").fill(query);
+    await expect(page.locator("#tiles button:visible")).toHaveText(glyph);
+  });
+}
+
 test("При сбое JS видны карточка, галерея и ссылки на файлы", async ({ page }) => {
   await page.route("**/*.js", (route) => route.abort());
   await page.goto("/");
